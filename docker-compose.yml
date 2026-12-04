@@ -1,0 +1,24 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: stockbase
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: stockbase_local_admin
+    ports:
+      - "5433:5432"
+    volumes:
+      - stockbase_pgdata:/var/lib/postgresql/data
+      - ./database/000_docker_setup.sql:/docker-entrypoint-initdb.d/000_setup.sql:ro
+      - ./database/001_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+      - ./database/002_seed.sql:/docker-entrypoint-initdb.d/002_seed.sql:ro
+      - ./database/004_catalogs.sql:/docker-entrypoint-initdb.d/004_catalogs.sql:ro
+      - ./database/006_views.sql:/docker-entrypoint-initdb.d/006_views.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d stockbase"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  stockbase_pgdata:
+    name: adms_stockbase_pgdata_v2
